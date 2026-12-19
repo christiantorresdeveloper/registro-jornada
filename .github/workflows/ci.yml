@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    name: Linux (Qt 6 de Ubuntu, pruebas sin pantalla)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt y herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev libqt6sql6-sqlite libgl1-mesa-dev
+      - name: Configurar
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - name: Compilar
+        run: cmake --build build
+      - name: Pruebas
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: Windows (MSVC, Qt 6.8 LTS) y paquete descargable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Configurar
+        run: cmake -S . -B build
+      - name: Compilar
+        run: cmake --build build --config Release
+      - name: Pruebas
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Empaquetar (windeployqt copia las DLL de Qt y el driver de SQLite)
+        run: |
+          cmake --install build --config Release --prefix dist
+          copy README.md dist\
+          copy LICENSE dist\
+      - name: Comprobar que el driver de SQLite está incluido
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem -Recurse dist -Filter qsqlite.dll)) { throw "Falta qsqlite.dll: la app daría 'Driver not loaded'" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registro-jornada-windows
+          path: dist/
