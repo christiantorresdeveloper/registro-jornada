@@ -40,7 +40,7 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Empaquetar (windeployqt copia las DLL de Qt y el driver de SQLite)
         run: |
-          cmake --install build --config Release --prefix dist
+          cmake --install build --config Release --prefix "${{ github.workspace }}/dist"
           copy README.md dist\
           copy LICENSE dist\
       - name: Comprobar que el driver de SQLite está incluido

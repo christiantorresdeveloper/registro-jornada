@@ -101,7 +101,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 
 # Paquete autónomo (en Windows ejecuta windeployqt)
-cmake --install build --config Release --prefix dist
+cmake --install build --config Release --prefix "$PWD/dist"   # la ruta debe ser absoluta
 ```
 
 En Linux (Ubuntu 24.04) basta con `sudo apt install qt6-base-dev libqt6sql6-sqlite`.
